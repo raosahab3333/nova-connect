@@ -1404,18 +1404,15 @@ async function discoverServices() {
       try {
         const batteryDv = await batteryChar.readValue();
         const level = batteryDv.getUint8(0);
-        batteryValueEl.textContent = `${level}%`;
-        batteryValueEl.classList.remove('stat-muted');
-        batteryNoteEl.textContent = 'Read directly from standard Battery Service (0x180F / 0x2A19).';
+        showBatteryPercentage(level, 'Read directly from standard Battery Service (0x180F / 0x2A19).');
       } catch {
-        batteryValueEl.textContent = 'Not available';
-        batteryValueEl.classList.add('stat-muted');
-        batteryNoteEl.textContent = 'Battery Service (0x180F) present, but reading 0x2A19 failed.';
+        if (batteryValueEl.textContent === 'Not read yet' || batteryValueEl.textContent === 'Not available') {
+          batteryNoteEl.textContent = 'Standard 0x180F read failed — tap Read Battery to use SMA v3 POWER (0x0203).';
+        }
       }
-    } else {
-      batteryValueEl.textContent = 'Not available';
-      batteryValueEl.classList.add('stat-muted');
-      batteryNoteEl.textContent = 'Watch does not expose standard Battery Service (0x180F).';
+    } else if (batteryValueEl.textContent === 'Not read yet' || batteryValueEl.textContent === 'Not available') {
+      batteryValueEl.textContent = 'Tap Read Battery';
+      batteryNoteEl.textContent = 'Standard 0x180F absent — use Read Battery for SMA v3 POWER (0x0203).';
     }
 
     const localInfoNote = localTimeInfoChar
