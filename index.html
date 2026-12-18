@@ -151,10 +151,16 @@
               <div class="glass-card stat-card">
                 <div class="stat-head">
                   <span class="label">WATCH BATTERY</span>
-                  <span class="chip" id="battery-chip">0x180F</span>
+                  <span class="chip chip-blue" id="battery-chip">POWER 0x0203</span>
                 </div>
-                <p id="battery-value" class="stat-value stat-muted">Not available</p>
-                <p id="battery-note" class="stat-sub">Connect and discover services to check Battery Service (0x180F).</p>
+                <p id="battery-value" class="stat-value stat-muted">Not read yet</p>
+                <div class="battery-bar" aria-hidden="true">
+                  <div id="battery-bar-fill" class="battery-bar-fill" style="width: 0%;"></div>
+                </div>
+                <p id="battery-note" class="stat-sub">Connect and tap Read Battery (or run Sync Watch Time).</p>
+                <button id="read-battery-btn" type="button" class="btn btn-secondary btn-compact" disabled>
+                  READ BATTERY
+                </button>
               </div>
             </div>
 

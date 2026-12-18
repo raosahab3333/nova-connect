@@ -78,6 +78,11 @@ export function buildTimeReadFrame() {
   return buildSmaFrame(SMA_CTL_REQUEST, SMA_KEY.TIME.cmd, SMA_KEY.TIME.key, SMA_FLAG.READ);
 }
 
+// Verified in SmartTimeWatchConnectionImpl.initialize: BleKey.POWER (0x0203), READ (0x10)
+export function buildPowerReadFrame() {
+  return buildSmaFrame(SMA_CTL_REQUEST, SMA_KEY.POWER.cmd, SMA_KEY.POWER.key, SMA_FLAG.READ);
+}
+
 // Verified in BleConnector.bind(): IDENTITY (0x0301, CREATE 0x20), 4-byte BIG_ENDIAN signed int32
 export function buildIdentityCreateFrame(identityInt32) {
   if (!Number.isInteger(identityInt32) || identityInt32 < -2147483648 || identityInt32 > 2147483647) {

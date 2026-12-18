@@ -7,6 +7,7 @@ import {
   SMA_KEY,
   SmaFrameAssembler,
   buildSmaFrame,
+  buildPowerReadFrame,
   buildTimeReadFrame,
   buildIdentityCreateFrame,
   buildSessionFrame,
@@ -113,6 +114,8 @@ const liveClockDate = document.getElementById('live-clock-date');
 const liveClockTz = document.getElementById('live-clock-tz');
 const batteryValueEl = document.getElementById('battery-value');
 const batteryNoteEl = document.getElementById('battery-note');
+const batteryBarFill = document.getElementById('battery-bar-fill');
+const readBatteryBtn = document.getElementById('read-battery-btn');
 const diagSecure = document.getElementById('diag-secure');
 const diagBle = document.getElementById('diag-ble');
 const diagServices = document.getElementById('diag-services');
@@ -211,9 +214,24 @@ function initClockAndDiagnostics() {
 }
 
 function resetBatteryDisplay() {
-  batteryValueEl.textContent = 'Not available';
+  batteryValueEl.textContent = 'Not read yet';
   batteryValueEl.classList.add('stat-muted');
-  batteryNoteEl.textContent = 'Connect and discover services to check Battery Service (0x180F).';
+  batteryNoteEl.textContent = 'Connect and tap Read Battery (or run Sync Watch Time).';
+  if (batteryBarFill) {
+    batteryBarFill.style.width = '0%';
+    delete batteryBarFill.dataset.level;
+  }
+}
+
+function showBatteryPercentage(percent, sourceNote) {
+  const clamped = Math.max(0, Math.min(100, Math.round(percent)));
+  batteryValueEl.textContent = `${clamped}%`;
+  batteryValueEl.classList.remove('stat-muted');
+  batteryNoteEl.textContent = sourceNote;
+  if (batteryBarFill) {
+    batteryBarFill.style.width = `${clamped}%`;
+    batteryBarFill.dataset.level = clamped <= 20 ? 'low' : clamped <= 50 ? 'mid' : 'high';
+  }
 }
 
 function setStatus(state, label) {
@@ -260,6 +278,7 @@ function updateButtons() {
   smaReadTimeBtn.disabled = locked || !isConnected;
   smaSyncBtn.disabled = locked || !isConnected;
   smaBindSyncBtn.disabled = locked || !isConnected;
+  if (readBatteryBtn) readBatteryBtn.disabled = locked || !isConnected;
   monitorStartBtn.disabled = locked || !isConnected || isListening;
   monitorStopBtn.disabled = isMonitorBusy || !isListening;
 }
@@ -435,6 +454,86 @@ async function runSessionAndTimeSync(txChar, rxChar, identityInt32, idSourceLabe
     'SYNCED',
     `SESSION, IST TIME_ZONE (+22), and TIME (${formattedNow}) were all ACKed by the watch with valid CRC-16/IBM.`
   );
+
+  // Also read real watch battery via POWER (0x0203, READ 0x10) on the authenticated session
+  try {
+    const powerReply = await smaTransact(txChar, rxChar, buildPowerReadFrame(), SMA_KEY.POWER, 'POWER READ (02 03 10)');
+    if (!powerReply.isNack && powerReply.payload.length >= 1) {
+      const pct = powerReply.payload[0];
+      if (pct >= 0 && pct <= 100) {
+        showBatteryPercentage(pct, `Live reading from SMA v3 POWER (0x0203) · raw: ${bytesToHex(powerReply.payload)}`);
+      }
+    }
+  } catch {
+    // Non-fatal: time sync already succeeded
+  }
+}
+
+async function readBatterySma() {
+  clearError();
+
+  if (!activeServer || !activeServer.connected) {
+    showError('Connect to the watch before reading battery percentage.');
+    return;
+  }
+
+  const parsedId = parseIdentityInput(smaIdentityInput.value);
+  isReadingSmaTime = true;
+  batteryNoteEl.textContent = 'Reading battery via SMA v3 POWER (0x0203)...';
+  updateButtons();
+
+  /** @type {BluetoothRemoteGATTCharacteristic | null} */
+  let rxChar = null;
+  let startedNotificationsHere = false;
+
+  try {
+    const service = await activeServer.getPrimaryService(SMA_SERVICE_UUID);
+    const txChar = await service.getCharacteristic(SMA_TX_CHAR_UUID);
+    rxChar = await service.getCharacteristic(SMA_RX_CHAR_UUID);
+
+    const alreadySubscribed = activeSubscriptions.some(
+      (s) => s.characteristic.uuid.toLowerCase() === SMA_RX_CHAR_UUID
+    );
+    if (!alreadySubscribed) {
+      await rxChar.startNotifications();
+      startedNotificationsHere = true;
+    }
+
+    // Authenticate with saved Identity mId if available
+    if (parsedId.ok) {
+      const sessionReply = await smaTransact(txChar, rxChar, buildSessionFrame(parsedId.value), SMA_KEY.SESSION, 'SESSION CREATE (03 02 20)');
+      if (sessionReply.isNack) {
+        throw new Error('Watch rejected SESSION (0x0302) with NACK.');
+      }
+    }
+
+    const powerReply = await smaTransact(txChar, rxChar, buildPowerReadFrame(), SMA_KEY.POWER, 'POWER READ (02 03 10)');
+    if (powerReply.isNack) {
+      throw new Error('Watch rejected POWER READ (0x0203) with NACK.');
+    }
+    if (!powerReply.payload || powerReply.payload.length < 1) {
+      throw new Error('Watch returned an empty POWER (0x0203) payload.');
+    }
+    const pct = powerReply.payload[0];
+    if (pct > 100) {
+      throw new Error(`Unexpected battery value ${pct}% (raw: ${bytesToHex(powerReply.payload)}).`);
+    }
+    showBatteryPercentage(pct, `Live reading from SMA v3 POWER (0x0203) · raw: ${bytesToHex(powerReply.payload)}`);
+  } catch (err) {
+    const msg = err instanceof Error ? err.message : String(err);
+    batteryNoteEl.textContent = msg;
+    showError(msg);
+  } finally {
+    if (startedNotificationsHere && rxChar && activeServer && activeServer.connected) {
+      try {
+        await rxChar.stopNotifications();
+      } catch {
+        // Ignore teardown errors
+      }
+    }
+    isReadingSmaTime = false;
+    updateButtons();
+  }
 }
 
 async function bindNewIdentityAndSyncSma() {
@@ -1609,6 +1708,7 @@ discoverBtn.addEventListener('click', discoverServices);
 smaSyncBtn.addEventListener('click', syncWatchTimeSma);
 smaBindSyncBtn.addEventListener('click', bindNewIdentityAndSyncSma);
 smaReadTimeBtn.addEventListener('click', readWatchTimeSma);
+if (readBatteryBtn) readBatteryBtn.addEventListener('click', readBatterySma);
   if (smaCopyLogBtn) {
     smaCopyLogBtn.addEventListener('click', () => {
       const lines = [...smaFrameLog.querySelectorAll('.monitor-entry')].map((el) => el.innerText.replace(/\n/g, ' | '));
