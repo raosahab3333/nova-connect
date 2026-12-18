@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#05070b" />
+    <title>NOVA CONNECT — beatXP Unbound Nova</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Desktop Sidebar / Mobile Top Navigation -->
+      <aside class="sidebar" aria-label="Primary navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m7 7 10 10-5 5V2l5 5L7 17" />
+            </svg>
+          </div>
+          <div class="brand-copy">
+            <span class="brand-name">NOVA CONNECT</span>
+            <span class="brand-sub">Unbound Nova</span>
+          </div>
+        </div>
+
+        <nav class="nav-desktop" aria-label="Sections">
+          <button type="button" class="nav-btn active" data-tab="home" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5" />
+            </svg>
+            <span>Home</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="controls">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+              <circle cx="9" cy="6" r="2" fill="currentColor" />
+              <circle cx="15" cy="12" r="2" fill="currentColor" />
+              <circle cx="10" cy="18" r="2" fill="currentColor" />
+            </svg>
+            <span>Controls</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="health">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z" />
+            </svg>
+            <span>Health</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="device">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="6" y="6" width="12" height="12" rx="3" />
+              <path d="M9 2v4M15 2v4M9 18v4M15 18v4" />
+            </svg>
+            <span>Device</span>
+          </button>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="connection-pill" role="status" aria-live="polite">
+            <span id="header-status-dot" class="dot" data-state="disconnected"></span>
+            <span id="header-status-text">DISCONNECTED</span>
+          </div>
+          <p class="sidebar-safety">Safe BLE mode · No guessed writes</p>
+        </div>
+      </aside>
+
+      <!-- Main Stage -->
+      <div class="main-wrap">
+        <header class="mobile-header">
+          <div class="brand">
+            <div class="brand-mark brand-mark-sm" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m7 7 10 10-5 5V2l5 5L7 17" />
+              </svg>
+            </div>
+            <div class="brand-copy">
+              <span class="brand-name">NOVA CONNECT</span>
+              <span class="brand-sub">beatXP Unbound Nova</span>
+            </div>
+          </div>
+          <div class="connection-pill connection-pill-sm" role="status" aria-live="polite">
+            <span id="mobile-status-dot" class="dot" data-state="disconnected"></span>
+            <span id="mobile-status-text">OFFLINE</span>
+          </div>
+        </header>
+
+        <main class="content">
+          <!-- Global Error Banner -->
+          <div id="error-box" class="error-box" role="alert" hidden>
+            <div class="error-copy">
+              <span class="error-label">ERROR</span>
+              <p id="error-text"></p>
+            </div>
+            <button id="error-dismiss-btn" type="button" class="icon-btn" aria-label="Dismiss error">×</button>
+          </div>
+
+          <!-- ==================== HOME TAB ==================== -->
+          <section class="tab-panel active" data-panel="home" aria-label="Home">
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Overview</h1>
+                <p class="page-sub">Real-time Bluetooth connection and status</p>
+              </div>
+            </div>
+
+            <!-- Hero Watch Connection Card -->
+            <div class="glass-card hero-card">
+              <div class="hero-visual" aria-hidden="true">
+                <div class="watch-ring" id="watch-ring" data-state="disconnected">
+                  <div class="watch-body">
+                    <div class="watch-screen">
+                      <span class="watch-time" id="watch-face-time">--:--</span>
+                      <span class="watch-state-label" id="watch-face-state">OFFLINE</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="hero-info">
+                <div class="hero-status-row">
+                  <span id="home-status-dot" class="dot" data-state="disconnected"></span>
+                  <span id="home-status-text" class="hero-status-text">DISCONNECTED</span>
+                </div>
+                <h2 id="home-device-name" class="hero-device-name">beatXP Unbound Nova</h2>
+                <p id="home-device-hint" class="hero-hint">Connect over Web Bluetooth to inspect live device state.</p>
+
+                <div class="hero-actions">
+                  <button id="home-connect-btn" type="button" class="btn btn-primary">
+                    CONNECT WATCH
+                  </button>
+                  <button id="home-disconnect-btn" type="button" class="btn btn-secondary" disabled>
+                    DISCONNECT
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Clock & Battery Row -->
+            <div class="grid-2">
+              <div class="glass-card stat-card">
+                <div class="stat-head">
+                  <span class="label">LOCAL DATE &amp; TIME</span>
+                  <span class="chip chip-blue" id="live-clock-tz">LOCAL</span>
+                </div>
+                <p id="live-clock-time" class="clock-time">--:--:--</p>
+                <p id="live-clock-date" class="stat-sub">Loading...</p>
+              </div>
+
+              <div class="glass-card stat-card">
+                <div class="stat-head">
+                  <span class="label">WATCH BATTERY</span>
+                  <span class="chip" id="battery-chip">0x180F</span>
+                </div>
+                <p id="battery-value" class="stat-value stat-muted">Not available</p>
+                <p id="battery-note" class="stat-sub">Connect and discover services to check Battery Service (0x180F).</p>
+              </div>
+            </div>
+
+            <!-- Quick Access -->
+            <div class="section-block">
+              <span class="label section-label">QUICK ACCESS</span>
+              <div class="grid-3">
+                <button type="button" class="glass-card quick-tile" data-jump="controls">
+                  <div class="tile-icon tile-blue" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="M12 7v5l3 2" />
+                    </svg>
+                  </div>
+                  <div class="tile-copy">
+                    <strong>Time Sync</strong>
+                    <span>CTS 0x1805 check</span>
+                  </div>
+                </button>
+
+                <button type="button" class="glass-card quick-tile" data-jump="device">
+                  <div class="tile-icon tile-emerald" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 12h4l3-7 4 14 3-7h6" />
+                    </svg>
+                  </div>
+                  <div class="tile-copy">
+                    <strong>BLE Monitor</strong>
+                    <span>Passive notifications</span>
+                  </div>
+                </button>
+
+                <button type="button" class="glass-card quick-tile" data-jump="device">
+                  <div class="tile-icon tile-slate" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="4" y="4" width="7" height="7" rx="1.5" />
+                      <rect x="13" y="4" width="7" height="7" rx="1.5" />
+                      <rect x="4" y="13" width="7" height="7" rx="1.5" />
+                      <rect x="13" y="13" width="7" height="7" rx="1.5" />
+                    </svg>
+                  </div>
+                  <div class="tile-copy">
+                    <strong>GATT Inspector</strong>
+                    <span>Services &amp; UUIDs</span>
+                  </div>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== CONTROLS TAB ==================== -->
+          <section class="tab-panel" data-panel="controls" aria-label="Controls" hidden>
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Controls</h1>
+                <p class="page-sub">Only verified standard Bluetooth controls can write</p>
+              </div>
+            </div>
+
+            <!-- SMA v3 Authenticated Time Sync Card -->
+            <div id="sma-sync-section" class="glass-card time-sync-section">
+              <div class="card-head">
+                <div>
+                  <span class="label">SMA V3 TIME SYNCHRONIZATION</span>
+                  <h2 class="card-title">Sync Watch Time (IST +05:30)</h2>
+                </div>
+                <span id="sma-sync-badge" class="discovery-badge" data-state="idle">IDLE</span>
+              </div>
+              <p id="sma-sync-status" class="card-desc">
+                Requires your watch's existing paired Identity (<code>mId</code>) from <code>beatXP FIT</code>. Sends <code>SESSION (0x0302)</code> → <code>TIME_ZONE (0x0202, +22)</code> → <code>TIME (0x0201)</code>. Never sends random <code>IDENTITY/BIND</code>.
+              </p>
+
+              <div class="stage-strip" aria-label="Sync progress stages">
+                <span class="stage-pill" data-stage="connected">CONNECTED</span>
+                <span class="stage-pill" data-stage="authenticating">AUTHENTICATING</span>
+                <span class="stage-pill" data-stage="session">SESSION ESTABLISHED</span>
+                <span class="stage-pill" data-stage="timezone">TIMEZONE SENT</span>
+                <span class="stage-pill" data-stage="time">TIME SENT</span>
+                <span class="stage-pill" data-stage="result">SYNC RESULT</span>
+              </div>
+
+              <label class="field-group" for="sma-identity-input">
+                <span class="label">RECOVERED IDENTITY mId (DECIMAL INT32 OR 4-BYTE HEX)</span>
+                <input
+                  id="sma-identity-input"
+                  class="text-input"
+                  type="text"
+                  autocomplete="off"
+                  spellcheck="false"
+                  placeholder="e.g. 123456789 or 07 5B CD 15"
+                />
+              </label>
+
+              <div class="actions-row">
+                <button id="sma-sync-btn" type="button" class="btn btn-primary" disabled>
+                  SYNC WATCH TIME
+                </button>
+                <button id="sma-bind-sync-btn" type="button" class="btn btn-accent" disabled>
+                  BIND NEW IDENTITY &amp; SYNC
+                </button>
+              </div>
+              <p class="card-desc">
+                Warning: <strong>BIND NEW IDENTITY &amp; SYNC</strong> sends <code>IDENTITY (0x0301)</code> once, which may invalidate existing <code>beatXP FIT</code> phone pairing until you re-pair.
+              </p>
+
+              <div class="monitor-toolbar">
+                <span class="label">TX / RX FRAME LOG</span>
+                <div style="display:flex;gap:12px;">
+                  <button id="sma-copy-log-btn" type="button" class="btn-link">Copy log</button>
+                  <button id="sma-clear-log-btn" type="button" class="btn-link">Clear log</button>
+                </div>
+              </div>
+              <div id="sma-frame-log" class="monitor-log" role="log" aria-live="polite">
+                <p class="monitor-empty">No TX/RX frames logged yet.</p>
+              </div>
+            </div>
+
+            <!-- Read Watch Time (SMA v3) Card -->
+            <div id="sma-time-section" class="glass-card time-sync-section">
+              <div class="card-head">
+                <div>
+                  <span class="label">SMA V3 TIME READ (READ-ONLY)</span>
+                  <h2 class="card-title">Read Watch Time (0x0201 · READ 0x10)</h2>
+                </div>
+                <span id="sma-time-badge" class="discovery-badge" data-state="idle">IDLE</span>
+              </div>
+              <p id="sma-time-status" class="card-desc">
+                Sends <strong>only</strong> the verified SMA v3 <code>TIME READ</code> frame (<code>cmd=02 key=01 flag=10</code>) to <code>6e400002</code> and listens on <code>6e400003</code>. No bind, login, or time update is sent.
+              </p>
+              <div class="grid-2">
+                <div class="time-preview">
+                  <span class="label">WATCH TIME (ACTUAL)</span>
+                  <p id="sma-watch-time" class="time-value">Not read yet</p>
+                </div>
+                <div class="time-preview">
+                  <span class="label">PC LOCAL TIME</span>
+                  <p id="sma-pc-time" class="time-value">--</p>
+                </div>
+              </div>
+              <div class="actions-row">
+                <button id="sma-read-time-btn" type="button" class="btn btn-primary" disabled>
+                  READ WATCH TIME
+                </button>
+              </div>
+            </div>
+
+            <!-- Safe CTS Time Sync Card -->
+            <div id="time-sync-section" class="glass-card time-sync-section">
+              <div class="card-head">
+                <div>
+                  <span class="label">TIME SYNCHRONIZATION</span>
+                  <h2 class="card-title">Current Time Service (0x1805)</h2>
+                </div>
+                <span id="time-sync-badge" class="discovery-badge" data-state="idle">CHECK</span>
+              </div>
+              <p id="time-sync-status" class="card-desc">
+                Connect to the watch and run service discovery to check whether standard Current Time Service (0x1805 / 0x2A2B) is exposed.
+              </p>
+              <div id="time-sync-controls" class="time-sync-controls" hidden>
+                <div class="time-preview">
+                  <span class="label">PC LOCAL TIME</span>
+                  <p id="pc-time-preview" class="time-value">--</p>
+                </div>
+                <button id="sync-time-btn" type="button" class="btn btn-primary" disabled>
+                  SYNC WATCH TIME
+                </button>
+              </div>
+              <div id="watch-time-readback" class="time-preview" hidden>
+                <span class="label">WATCH TIME (READ BACK)</span>
+                <p id="watch-time-value" class="time-value">--</p>
+              </div>
+            </div>
+
+            <!-- Unavailable Proprietary Controls -->
+            <div class="section-block">
+              <span class="label section-label">OTHER WATCH CONTROLS · UNVERIFIED</span>
+              <div class="grid-3">
+                <div class="glass-card control-tile unavailable">
+                  <div class="tile-icon tile-muted" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="11" cy="11" r="7" />
+                      <path d="m20 20-3.5-3.5" />
+                    </svg>
+                  </div>
+                  <strong>Find Watch</strong>
+                  <span class="unavail-tag">Unavailable</span>
+                  <p>Proprietary command not verified</p>
+                </div>
+
+                <div class="glass-card control-tile unavailable">
+                  <div class="tile-icon tile-muted" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="4" />
+                      <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+                    </svg>
+                  </div>
+                  <strong>Brightness</strong>
+                  <span class="unavail-tag">Unavailable</span>
+                  <p>Proprietary command not verified</p>
+                </div>
+
+                <div class="glass-card control-tile unavailable">
+                  <div class="tile-icon tile-muted" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+                    </svg>
+                  </div>
+                  <strong>Do Not Disturb</strong>
+                  <span class="unavail-tag">Unavailable</span>
+                  <p>Proprietary command not verified</p>
+                </div>
+
+                <div class="glass-card control-tile unavailable">
+                  <div class="tile-icon tile-muted" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
+                      <path d="M10.3 21a1.9 1.9 0 0 0 3.4 0" />
+                    </svg>
+                  </div>
+                  <strong>Alarms</strong>
+                  <span class="unavail-tag">Unavailable</span>
+                  <p>Proprietary command not verified</p>
+                </div>
+
+                <div class="glass-card control-tile unavailable">
+                  <div class="tile-icon tile-muted" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3Z" />
+                      <circle cx="12" cy="13" r="3" />
+                    </svg>
+                  </div>
+                  <strong>Camera Shutter</strong>
+                  <span class="unavail-tag">Unavailable</span>
+                  <p>Proprietary command not verified</p>
+                </div>
+
+                <div class="glass-card control-tile unavailable">
+                  <div class="tile-icon tile-muted" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="6" y="4" width="12" height="16" rx="3" />
+                      <path d="M12 16h.01" />
+                    </svg>
+                  </div>
+                  <strong>Raise to Wake</strong>
+                  <span class="unavail-tag">Unavailable</span>
+                  <p>Proprietary command not verified</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== HEALTH TAB ==================== -->
+          <section class="tab-panel" data-panel="health" aria-label="Health" hidden>
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Health</h1>
+                <p class="page-sub">Genuine sensor telemetry only — zero simulated values</p>
+              </div>
+            </div>
+
+            <div class="glass-card info-banner">
+              <span class="chip">READ-ONLY</span>
+              <p>
+                No standard Bluetooth health services (Heart Rate <code>0x180D</code>, Pulse Oximeter <code>0x1822</code>, or Steps) are exposed by the beatXP Unbound Nova. Values stay unavailable until verified.
+              </p>
+            </div>
+
+            <div class="grid-2">
+              <div class="glass-card metric-card">
+                <div class="card-head">
+                  <span class="label">HEART RATE</span>
+                  <span class="unavail-tag">Not supported</span>
+                </div>
+                <p class="metric-value">—</p>
+                <p class="stat-sub">Standard 0x180D service not exposed</p>
+              </div>
+
+              <div class="glass-card metric-card">
+                <div class="card-head">
+                  <span class="label">BLOOD OXYGEN (SpO2)</span>
+                  <span class="unavail-tag">Not supported</span>
+                </div>
+                <p class="metric-value">—</p>
+                <p class="stat-sub">Standard 0x1822 service not exposed</p>
+              </div>
+
+              <div class="glass-card metric-card">
+                <div class="card-head">
+                  <span class="label">STEPS</span>
+                  <span class="unavail-tag">Not available</span>
+                </div>
+                <p class="metric-value">—</p>
+                <p class="stat-sub">Proprietary sync protocol not verified</p>
+              </div>
+
+              <div class="glass-card metric-card">
+                <div class="card-head">
+                  <span class="label">SLEEP</span>
+                  <span class="unavail-tag">Not available</span>
+                </div>
+                <p class="metric-value">—</p>
+                <p class="stat-sub">Proprietary sync protocol not verified</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- ==================== DEVICE TAB ==================== -->
+          <section class="tab-panel" data-panel="device" aria-label="Device" hidden>
+            <div class="page-head">
+              <div>
+                <h1 class="page-title">Device</h1>
+                <p class="page-sub">Connection controls, GATT discovery, and passive monitor</p>
+              </div>
+            </div>
+
+            <!-- Connection & Diagnostics Card -->
+            <div class="glass-card device-control-card">
+              <div class="card-head">
+                <div>
+                  <span class="label">BLUETOOTH CONNECTION</span>
+                  <h2 id="device-name" class="card-title">None selected</h2>
+                </div>
+                <div class="status-inline" role="status" aria-live="polite">
+                  <span id="status-dot" class="dot" data-state="disconnected"></span>
+                  <strong id="status-text">DISCONNECTED</strong>
+                </div>
+              </div>
+
+              <div class="diag-grid">
+                <div class="diag-item">
+                  <span class="label">SECURE ORIGIN</span>
+                  <strong id="diag-secure">--</strong>
+                </div>
+                <div class="diag-item">
+                  <span class="label">WEB BLUETOOTH</span>
+                  <strong id="diag-ble">--</strong>
+                </div>
+                <div class="diag-item">
+                  <span class="label">SERVICES</span>
+                  <strong id="diag-services">0 discovered</strong>
+                </div>
+                <div class="diag-item">
+                  <span class="label">MONITOR</span>
+                  <strong id="diag-monitor">Idle</strong>
+                </div>
+              </div>
+
+              <div class="actions-row">
+                <button id="connect-btn" type="button" class="btn btn-primary">
+                  CONNECT WATCH
+                </button>
+                <button id="discover-btn" type="button" class="btn btn-accent" disabled>
+                  DISCOVER WATCH SERVICES
+                </button>
+                <button id="disconnect-btn" type="button" class="btn btn-secondary" disabled>
+                  DISCONNECT
+                </button>
+              </div>
+            </div>
+
+            <!-- GATT Service Inspector -->
+            <section id="discovery-section" class="glass-card discovery-section" aria-label="Discovered GATT services">
+              <div class="card-head">
+                <div>
+                  <span class="label">GATT INSPECTOR</span>
+                  <h2 class="card-title">Services &amp; Characteristics</h2>
+                </div>
+                <span id="discovery-state" class="discovery-badge" data-state="idle">IDLE</span>
+              </div>
+              <p id="discovery-summary" class="card-desc">
+                Connect to the watch and click <strong>Discover Watch Services</strong> to enumerate all exposed GATT services and properties.
+              </p>
+              <div id="services-list" class="services-list"></div>
+            </section>
+
+            <!-- Passive BLE Notification Monitor -->
+            <section id="monitor-section" class="glass-card monitor-section" aria-label="Passive BLE notification monitor">
+              <div class="card-head">
+                <div>
+                  <span class="label">PASSIVE BLE MONITOR</span>
+                  <h2 class="card-title">Notification Listener</h2>
+                </div>
+                <span id="monitor-badge" class="discovery-badge" data-state="idle">IDLE</span>
+              </div>
+              <p id="monitor-status" class="card-desc">
+                Listen passively to notifications from <code>ae02</code> and <code>6e400003</code>. No writes are sent.
+              </p>
+              <div class="monitor-controls">
+                <button id="monitor-start-btn" type="button" class="btn btn-accent btn-compact" disabled>
+                  START LISTENING
+                </button>
+                <button id="monitor-stop-btn" type="button" class="btn btn-secondary btn-compact" disabled>
+                  STOP LISTENING
+                </button>
+              </div>
+              <div class="monitor-toolbar">
+                <span id="monitor-count" class="monitor-count">0 notifications</span>
+                <button id="monitor-clear-btn" type="button" class="btn-link">Clear log</button>
+              </div>
+              <div id="monitor-log" class="monitor-log" role="log" aria-live="polite">
+                <p class="monitor-empty">No notifications captured yet.</p>
+              </div>
+            </section>
+          </section>
+
+          <footer class="footer">
+            <span class="safety-note">Standard CTS 0x1805 only · Zero guessed writes · No fake telemetry</span>
+          </footer>
+        </main>
+      </div>
+
+      <!-- Mobile Bottom Navigation -->
+      <nav class="bottom-nav" aria-label="Mobile navigation">
+        <button type="button" class="bottom-nav-btn active" data-tab="home" aria-current="page">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3v6H18a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          <span>Home</span>
+        </button>
+        <button type="button" class="bottom-nav-btn" data-tab="controls">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="18" x2="20" y2="18" />
+            <circle cx="9" cy="6" r="2" fill="currentColor" />
+            <circle cx="15" cy="12" r="2" fill="currentColor" />
+            <circle cx="10" cy="18" r="2" fill="currentColor" />
+          </svg>
+          <span>Controls</span>
+        </button>
+        <button type="button" class="bottom-nav-btn" data-tab="health">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8Z" />
+          </svg>
+          <span>Health</span>
+        </button>
+        <button type="button" class="bottom-nav-btn" data-tab="device">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="6" width="12" height="12" rx="3" />
+            <path d="M9 2v4M15 2v4M9 18v4M15 18v4" />
+          </svg>
+          <span>Device</span>
+        </button>
+      </nav>
+    </div>
+
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>
