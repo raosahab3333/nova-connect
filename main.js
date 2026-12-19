@@ -478,8 +478,15 @@ async function readBatterySma() {
   }
 
   const parsedId = parseIdentityInput(smaIdentityInput.value);
+  if (!parsedId.ok) {
+    const msg = 'No Identity mId saved on this browser/origin. Open Controls → enter your bound mId (e.g. A5 13 DF 3E), or run Sync Watch Time once.';
+    batteryNoteEl.textContent = msg;
+    showError(msg);
+    return;
+  }
+
   isReadingSmaTime = true;
-  batteryNoteEl.textContent = 'Reading battery via SMA v3 POWER (0x0203)...';
+  batteryNoteEl.textContent = 'Authenticating SESSION (0x0302) then reading POWER (0x0203)...';
   updateButtons();
 
   /** @type {BluetoothRemoteGATTCharacteristic | null} */
@@ -499,13 +506,13 @@ async function readBatterySma() {
       startedNotificationsHere = true;
     }
 
-    // Authenticate with saved Identity mId if available
-    if (parsedId.ok) {
-      const sessionReply = await smaTransact(txChar, rxChar, buildSessionFrame(parsedId.value), SMA_KEY.SESSION, 'SESSION CREATE (03 02 20)');
-      if (sessionReply.isNack) {
-        throw new Error('Watch rejected SESSION (0x0302) with NACK.');
-      }
+    // Authenticate with saved Identity mId first (watch drops unauthenticated 0x02xx commands)
+    const sessionReply = await smaTransact(txChar, rxChar, buildSessionFrame(parsedId.value), SMA_KEY.SESSION, 'SESSION CREATE (03 02 20)');
+    if (sessionReply.isNack) {
+      throw new Error('Watch rejected SESSION (0x0302) with NACK. Check your saved Identity mId in Controls.');
     }
+
+    await new Promise((r) => window.setTimeout(r, 150));
 
     const powerReply = await smaTransact(txChar, rxChar, buildPowerReadFrame(), SMA_KEY.POWER, 'POWER READ (02 03 10)');
     if (powerReply.isNack) {
